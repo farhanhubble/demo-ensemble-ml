@@ -16,7 +16,7 @@ From an insurance company's perspective, not all users are made equal. Some user
 
 
 
-You are tasked with predicting if a user is likely to need hospital care during their travel. You have tons of historical data. Let's assume you have the following columns:
+You are tasked with predicting if a user is likely to need hospital care claim during their travel. You have tons of historical data. Let's assume you have the following columns:
 
 - age: Age
 - sex: Gender
