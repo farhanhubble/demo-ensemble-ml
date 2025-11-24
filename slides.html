@@ -299,28 +299,89 @@
 &amp; 0 &amp; \text{otherwise}
 \end{aligned}
 \]</span></p>
-</section>
-<section id="the-hard-way-cont." class="slide level2">
-<h2>The Hard Way (cont.)</h2>
-<ul>
-<li><p>Substitute values in the formula from each row, and get tens of thousands of equations <span class="math display">\[
-\begin{aligned}
-claim\_likley^{(1)} &amp;= \mathbf{w_0} * 32 + \mathbf{w_1} * 1 + \mathbf{w_2} * 174 + \mathbf{w_3} * 1 + \mathbf{w_4} * 1 + \mathbf{w_5} * 0 + \mathbf{w_6} * 0.62 \\\\
-claim\_likley^{(2)} &amp;= \mathbf{w_0} * 67 + \mathbf{w_1} * 0 + \mathbf{w_2} * 289 + \mathbf{w_3} * 0 + \mathbf{w_4} * 1 + \mathbf{w_5} * 1 + \mathbf{w_6} * 0.31
-\end{aligned}
-\]</span></p></li>
-<li><p>Estimate values for <span class="math inline">\(w_0 \ldots w_6\)</span> that satisfy most of the equations</p></li>
-</ul>
 <aside class="notes">
 <p>Now there are tons of techniques to build a classification model of this sort.</p>
 <p>One of the common techniques that you might know about is classification via regression.</p>
 <p>You come up with a formula for the target column in terms of the predictors, something like this:</p>
-<p>claim_likely = w0 * age + w1 * sex + w2 * destination + w3 * air + w4 * land + w5 * sea + w6 * health</p>
-<p>claim = 1 if sigmoid(claim_likley) &gt; 0.5 = 0 otherwise</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="the-hard-way-cont." class="slide level2">
+<h2>The Hard Way (cont.)</h2>
+<ul>
+<li>Substitute values in the formula from each row, and get tens of thousands of equations</li>
+</ul>
+<table class="caption-top" style="width:100%;">
+<colgroup>
+<col style="width: 6%">
+<col style="width: 6%">
+<col style="width: 24%">
+<col style="width: 13%">
+<col style="width: 6%">
+<col style="width: 8%">
+<col style="width: 6%">
+<col style="width: 13%">
+<col style="width: 13%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>age</th>
+<th>sex</th>
+<th>destination</th>
+<th>length</th>
+<th>air</th>
+<th>land</th>
+<th>sea</th>
+<th>health</th>
+<th style="text-align: right;"><strong>claim</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>32</td>
+<td>1</td>
+<td>174</td>
+<td>8</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0.62</td>
+<td style="text-align: right;"><strong>0</strong></td>
+</tr>
+<tr class="even">
+<td>67</td>
+<td>0</td>
+<td>289</td>
+<td>15</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0.31</td>
+<td style="text-align: right;"><strong>1</strong></td>
+</tr>
+</tbody>
+</table>
+<p><span class="math display">\[
+\begin{aligned}
+claim\_likley^{(1)} &amp;= \mathbf{w_0} * 32 + \mathbf{w_1} * 1 + \mathbf{w_2} * 174 + \mathbf{w_3} * 1 + \mathbf{w_4} * 1 + \mathbf{w_5} * 0 + \mathbf{w_6} * 0.62 \\\\
+claim\_likley^{(2)} &amp;= \mathbf{w_0} * 67 + \mathbf{w_1} * 0 + \mathbf{w_2} * 289 + \mathbf{w_3} * 0 + \mathbf{w_4} * 1 + \mathbf{w_5} * 1 + \mathbf{w_6} * 0.31
+\end{aligned}
+\]</span></p>
+<ul>
+<li>Estimate values for <span class="math inline">\(w_0 \ldots w_6\)</span> that satisfy most of the equations</li>
+</ul>
+<aside class="notes">
 <p>You then substitute values from each row into the formula.</p>
-<p>You get tens of thousands of equations that look like this:</p>
-<p>claim_likely_1 = w0 * 35 + w1 * 1 + w2 * 166 + w3 * 1 + w4 * 0 + w5 * 0 + w6 * 0.8 claim_1 = sigmoid(claim_likley_1)</p>
-<p>claim_likely_2 = w0 * 28 + w1 * 0 + w2 * 137 + w3 * 1 + w4 * 0 + w5 * 0 + w6 * 0.9 claim_2 = sigmoid(claim_likely_2)</p>
+<p>You get tens of thousands of equations that look like this!</p>
 <p>You then estimate w0, w1, … w6 using some kind of optimization, typically a so called machine learning algorithm.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
@@ -337,13 +398,11 @@ claim\_likley^{(2)} &amp;= \mathbf{w_0} * 67 + \mathbf{w_1} * 0 + \mathbf{w_2} *
 <section id="the-hard-way-challenges" class="slide level2">
 <h2>The Hard Way: Challenges</h2>
 <ul>
-<li>Choosing the right formula <span class="math inline">\(age\)</span> vs.&nbsp;<span class="math inline">\({age}^2\)</span></li>
+<li>Choosing the right formula <span class="math inline">\(\text{health}\)</span> vs.&nbsp;<span class="math inline">\(\text{health}^2\)</span></li>
 <li>Controlling overfiting and ensuring generalization</li>
 </ul>
 <aside class="notes">
 <p>One of the challenges with this approach is coming up with the right formula, for example squaring the health score might give better results:</p>
-<p>claim_likely = w0 * age + w1 * sex + w2 * destination + w3 * air + w4 * land + w5 * sea + w6 * health^2</p>
-<p>claim = 1 if sigmoid(claim_likley) &gt; 0.5 = 0 otherwise</p>
 <p>Another challenge is to estimate w0 … w6 that are not too specific to the historical data.</p>
 <p>Since the whole point is to find a formula whose accuracy can be measured on known claim outcomes but that can also predict well in the future. That is we do not want to overfit to known data and then generalize poorly to unseen data.</p>
 <style type="text/css">
@@ -396,12 +455,9 @@ claim\_likley^{(2)} &amp;= \mathbf{w_0} * 67 + \mathbf{w_1} * 0 + \mathbf{w_2} *
 <li>Create hundreds or even thousands of simple rules that can then be combined</li>
 </ul>
 <aside class="notes">
-<p>Let’s say you scanned the rows and noticed that male passengers were slightly more likely to make a claim. You can work out a simple formula:</p>
-<p>score_sex = 0.53 if male = 0.49 if female</p>
-<p>but then you notice another trend with age:</p>
-<p>score_age = 0.61 if age &gt; 70 = 0.44 if age &lt;= 70</p>
-<p>and, when you dug in deeper, there was another trend within the lower age bracket:</p>
-<p>score_age’ = 0.71 if age &lt;= 5 = 0.23 if 5 &lt; age &lt;= 70</p>
+<p>Let’s say you scanned the rows and noticed that male passengers were slightly more likely to make a claim. You can work out a simple formula for score_sex</p>
+<p>but then you notice another trend with age: score_age</p>
+<p>and, when you dug in deeper, there was another trend within the lower age bracket: score_age’</p>
 <p>and you may go on and find a thousand such rules and sub-rules from the data.</p>
 <p>You can then sum up the weighted score and get a final prediction.</p>
 <p>Each rule by itself is a simple and likely to have poor accuracy on unseen data. Surprisingly though, by combining the rules, can yield very accurate and generalizable classification.</p>
@@ -432,7 +488,7 @@ claim\_likley^{(2)} &amp;= \mathbf{w_0} * 67 + \mathbf{w_1} * 0 + \mathbf{w_2} *
 <section id="building-weak-learners-for-real-valued-predictors" class="slide level2">
 <h2>Building Weak Learners for Real-valued Predictors</h2>
 <ul>
-<li><p>Build multiple predictors at different thresholds and keep the best one.</p>
+<li><p>Build multiple predictors at different thresholds.</p>
 <p><span class="math display">\[\text{score_age_threshold_10} =
   \begin{cases}
   \frac{\text{# claimant with age} &gt; 10}{\text{# of dataset rows with age} &gt; 10} &amp; \text{if age} &gt; 10 \\
@@ -448,31 +504,30 @@ claim\_likley^{(2)} &amp;= \mathbf{w_0} * 67 + \mathbf{w_1} * 0 + \mathbf{w_2} *
   \frac{\text{# claimant with age} &gt; 70}{\text{# of dataset rows with age} &gt; 70} &amp; \text{if age} &gt; 70 \\
   \frac{\text{# claimant with age} \le 70}{\text{# of dataset rows with age} \le 70} &amp; \text{if age} \le 70
   \end{cases}\]</span></p></li>
+<li><p>Select the best weak learners</p></li>
 </ul>
 </section>
-<section id="getting-your-hands-dirty" class="slide level2">
-<h2>Getting Your Hands Dirty</h2>
+<section id="ensembles-in-action-bagging" class="slide level2">
+<h2>Ensembles in Action: Bagging</h2>
 <ul>
-<li>Train/test split, then fit Bagging and Boosting</li>
-<li>Use <code>scripts/ensemble_demo.py</code> for quick runs</li>
-<li>Report accuracy and ROC AUC for sanity checks</li>
+<li>Bagging = Bootstrapping and Aggregation</li>
+<li>Bootstrapping: Large number of weak learners, each trained on a subset of rows to reduce overfitting</li>
+<li>Aggregation: Final classification is based on average of scores</li>
 </ul>
-<aside class="notes">
-<p>Segue into live code. Mention you can <code>uv run python scripts/ensemble_demo.py</code> to reproduce the numbers shown next.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
-<section id="bagging-code" class="slide level2">
-<h2>Bagging Code</h2>
+<section id="ensembles-in-action-boosting" class="slide level2">
+<h2>Ensembles in Action: Boosting</h2>
+<ul>
+<li>Learn one weak learner for each column: <span class="math inline">\(L_{age}\)</span>, <span class="math inline">\(L_{sex}\)</span>…</li>
+<li>Compare weak learners to find the one that yields the best separation/lowest impurity, say <span class="math inline">\(L_{age}\)</span>.</li>
+<li>Assign a higher weight to rows correctly classified by <span class="math inline">\(L_{age}\)</span></li>
+<li>Assign rows misclassified by <span class="math inline">\(L_{age}\)</span> a lower weight</li>
+<li>Repeat until a pre-determined number of iterations or the maximum number of learners is reached.</li>
+<li>Calculate overall score by weighing the learners according by their performance</li>
+</ul>
+</section>
+<section id="getting-your-hands-dirty-bagging" class="slide level2">
+<h2>Getting Your Hands Dirty: Bagging</h2>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href=""></a><span class="im">from</span> sklearn.ensemble <span class="im">import</span> BaggingClassifier</span>
 <span id="cb1-2"><a href=""></a><span class="im">from</span> sklearn.tree <span class="im">import</span> DecisionTreeClassifier</span>
 <span id="cb1-3"><a href=""></a></span>
@@ -491,22 +546,9 @@ claim\_likley^{(2)} &amp;= \mathbf{w_0} * 67 + \mathbf{w_1} * 0 + \mathbf{w_2} *
 <span id="cb1-16"><a href=""></a>    random_state<span class="op">=</span><span class="dv">42</span>,</span>
 <span id="cb1-17"><a href=""></a>)</span>
 <span id="cb1-18"><a href=""></a>bagging.fit(X_train, y_train)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<aside class="notes">
-<p>Bootstrapping: large number of weak learners, each trained on a subset of rows to reduce overfitting. Aggregation: average their scores. We cap leaf size to keep trees weak/stable. Share observed accuracy/ROC quickly if time permits.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
-<section id="boosting-code" class="slide level2">
-<h2>Boosting Code</h2>
+<section id="getting-your-hands-dirty-boosting" class="slide level2">
+<h2>Getting Your Hands Dirty: Boosting</h2>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href=""></a><span class="im">from</span> sklearn.ensemble <span class="im">import</span> AdaBoostClassifier</span>
 <span id="cb2-2"><a href=""></a><span class="im">from</span> sklearn.tree <span class="im">import</span> DecisionTreeClassifier</span>
 <span id="cb2-3"><a href=""></a></span>
@@ -520,19 +562,6 @@ claim\_likley^{(2)} &amp;= \mathbf{w_0} * 67 + \mathbf{w_1} * 0 + \mathbf{w_2} *
 <span id="cb2-11"><a href=""></a>    random_state<span class="op">=</span><span class="dv">42</span>,</span>
 <span id="cb2-12"><a href=""></a>)</span>
 <span id="cb2-13"><a href=""></a>boosting.fit(X_train, y_train)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<aside class="notes">
-<p>Explain stumps as weak learners; learning_rate trades speed for stability. Compare ROC/accuracy vs.&nbsp;bagging.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
 <section id="wrap-up" class="slide level2">
 <h2>Wrap-Up</h2>
@@ -541,19 +570,6 @@ claim\_likley^{(2)} &amp;= \mathbf{w_0} * 67 + \mathbf{w_1} * 0 + \mathbf{w_2} *
 <li>Bagging = variance reducer; Boosting = bias reducer</li>
 <li>Next: feature importances and calibration</li>
 </ul>
-<aside class="notes">
-<p>Invite questions. Suggest next steps like calibration or feature importance plots tailored to insurer stakeholders.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 
 </section>
     </div>
