@@ -1,5 +1,5 @@
 ---
-title: "Predicting Travel Insurance Claims with Ensembles"
+title: <span class="title-first">A Tryst</span> with Ensembles
 format:
   revealjs:
     slide-number: true
@@ -330,5 +330,4 @@ boosting.fit(X_train, y_train)
 - Ensembles tame noise and overfitting
 - Bagging = variance reducer; Boosting = bias reducer
 - Next: feature importances and calibration
-
 

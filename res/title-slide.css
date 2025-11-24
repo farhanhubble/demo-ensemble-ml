@@ -1,13 +1,25 @@
-.reveal .title-slide.title-split {
+.reveal .title-slide.title-split,
+.reveal section#title-slide.title-split {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  text-align: right;
-  padding: 3rem 8% 3rem 55%;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 3rem 6% 3rem 3%;
   box-sizing: border-box;
 }
 
-.reveal .title-slide.title-split .quarto-title-block {
-  max-width: 40%;
+.reveal .title-slide.title-split .quarto-title-block,
+.reveal section#title-slide.title-split .quarto-title-block {
+  max-width: 65%;
   margin: 0;
+}
+
+.reveal .title-slide.title-split h1.title,
+.reveal section#title-slide.title-split h1.title {
+  white-space: nowrap;
+}
+
+.reveal .title-slide.title-split h1 .title-first,
+.reveal section#title-slide.title-split h1 .title-first {
+  color: white;
 }
