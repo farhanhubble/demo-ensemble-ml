@@ -4,4 +4,6 @@ version = "0.1.0"
 description = "Demo teaching session for mentorship role with MyGreatLearning"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "scikit-learn>=1.7.2",
+]
