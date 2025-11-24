@@ -1,0 +1,14 @@
+.circular-image {
+    /* Set a fixed width and height (must be equal for a perfect circle) */
+    width: 300px;
+    height: 300px;
+
+    /* This is the magic line: it rounds the corners by 50% of the dimension */
+    border-radius: 50%;
+
+    /* Optional: Ensures the image covers the area without distortion/stretching */
+    object-fit: cover;
+
+    /* Optional: Add a border for a nice effect */
+    border: 3px solid #333;
+}

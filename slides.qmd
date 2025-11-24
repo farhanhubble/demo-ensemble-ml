@@ -6,7 +6,9 @@ format:
     transition: fade
     smaller: true
     highlight-style: dracula
-    css: res/title-slide.css
+    css: 
+     - res/title-slide.css
+     - res/headshot.css
 title-slide-attributes:
   class: title-split
   data-background-image: res/ensemble.png
@@ -14,6 +16,32 @@ title-slide-attributes:
   data-background-position: left center
   data-background-repeat: no-repeat
 ---
+
+
+## About Me
+
+:::columns
+::::column
+- Software engineer
+- Data scientist
+- Educator
+::::
+::::column
+<img src="res/headshot.png"/ class="circular-image">
+::::
+:::
+
+
+
+
+::: notes
+- Graduated CompSci with a robotics specialization
+- Took on machine learning in 2014 on an R&D project. 
+- Loved it and I didn't look background
+- Loved it so much that I transitioned to Udacity 
+- Where I was an instructor, mentor and later program manager for the School of AI
+- Back in the tech industry I'm working on automatic image analysis for drone imagery
+:::
 
 ## The Story
 
