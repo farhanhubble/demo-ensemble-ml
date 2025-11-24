@@ -15,27 +15,142 @@ title-slide-attributes:
   data-background-repeat: no-repeat
 ---
 
-## Story Hook
+## The Story
 
-- Travel insurer wants early claim risk signal
-- You built a quick-and-clean ensemble demo
-- 5 minutes to convince the room
+- Your company wants to predict if a consumer will claim insurance
+- You have tens of thousands of rows of past claims data
+
+| age | sex | destination | length | air | land | sea | health | claim |
+| --- | --- | ----------- | ------ | --- | ---- | --- | ------ | ----- |
+| 32  | 1   | 174         | 8      | 1   | 1    | 0   | 0.62   | 0     |
+| 67  | 0   | 289         | 15     | 0   | 1    | 1   | 0.31   | 1     |
 
 ::: notes
-Set the scene: fictitious travel insurer, we need a fast way to score claim likelihood. The goal is to show intuition, not exhaustively tune models.
+Suppose you are a smart data scientist working for a top insurance company. 
+
+Now insurance companies make money by charging a premium to every user and delivering a payout to a 
+small number of users that are affected by an event that they bought insurance. 
+
+For example, a medical emergency in the case of medical insurance or a damage to property in case of 
+housing insurance or a damage to the vehicle in case of automobile insurance.
+
+Let's say or in your company offers travel insurance and they have to make payments for events like canceled flights, 
+lost or broken baggage, emergency hospital visits and deaths due to accidents etc.
+
+From an insurance company's perspective, not all users are made equal. Some users are more likely to end up 
+with a claim than others. 
+
+To hedge their profits, insurance companies assess the likelihood of each user being a claimant and charge a premium 
+that increases with this likelihood.
+
+You are tasked with predicting if a user is likely to need hospital care claim during their travel. 
+You have tons of historical data. Let's assume you have the following columns:
+
+- age: Age
+- sex: Gender
+- destination: Country of visit
+- length: Duration of visit
+- air: whether journey includes air-travel
+- land: whether journey included train/car travel
+- sea: weather ferry/ship rides will be undertaken
+- health: A health score summarizing the overall health of the passenger
+- claim: Whether a claim was made
+
+
+You may tens of thousands of such rows. 
+All you need to do is to correctly predict the claim column based on values in the other columns.
+
+It's fair to assume that the data is represented with numbers, 
+so some of the binary columns, like sex, and travel modes are 0 or 1 and the other columns are real numbers 
+except destination, which is an integer
+
+For a data scientist this is the quintessential case of classification.
 :::
 
-## Problem Framing
+## The Hard Way
 
-\[
-\hat{y} = \sigma\!\left(w_0 + w_1 age + w_2 sex + \dots + w_7 health\right)
-\]
+- Come up with a formula or "model" to predict a claim score:
 
-- Binary target: claim vs. no-claim
-- Goal: generalize beyond history
+$$
+\begin{align*}
+\text{claim_score} &= \mathbf{w_0} * \text{age} + \mathbf{w_1} * \text{sex} + \mathbf{w_2} * \text{destination} \\
+&+ \mathbf{w_3} * \text{air} + \ldots + \mathbf{w_6} * \text{health}
+\end{align*}
+$$
+
+
+- Classify by thresholding above a cutoff:
+
+$$
+\text{claim} = 
+\begin{aligned}[t]
+& 1 & \text{if } \sigma(\text{claim_score}) > 0.5; \\
+& 0 & \text{otherwise}
+\end{aligned}
+$$
+
+- Substitute values in the formula from each row, and get tens of thousands of equations
+
+
+
+- Estimate values for $w_0 \ldots w_6$ that satisfy most of the equations
 
 ::: notes
-Highlight the logistic baseline and the need to avoid overfitting. This motivates ensembles as a more robust alternative without hand-crafting features.
+Now there are tons of techniques to build a classification model of this sort. 
+
+One of the common techniques that you might know about is classification via regression. 
+
+You come up with a formula for the target column in terms of the predictors, something like this:
+
+claim_likely = w0 * age + w1 * sex + w2 * destination + w3 * air + w4 * land + w5 * sea
+               + w6 * health
+
+claim = 1 if sigmoid(claim_likley) > 0.5
+      = 0 otherwise
+
+You then substitute values from each row into the formula.
+
+You get tens of thousands of equations that look like this:
+
+claim_likely_1 = w0 * 35 + w1 * 1 + w2 * 166 + w3 * 1 + w4 * 0 + w5 * 0 + w6 * 0.8
+claim_1 = sigmoid(claim_likley_1)
+
+claim_likely_2 = w0 * 28 + w1 * 0 + w2 * 137 + w3 * 1 + w4 * 0 + w5 * 0 + w6 * 0.9
+claim_2 = sigmoid(claim_likely_2)
+
+You then estimate w0, w1, ... w6 using some kind of optimization, typically a so called machine learning algorithm.
+
+One of the challenges with this approach is coming up with the right formula, for example squaring the health score might give better results:
+
+claim_likely = w0 * age + w1 * sex + w2 * destination + w3 * air + w4 * land + w5 * sea
+               + w6 * health^2
+
+claim = 1 if sigmoid(claim_likley) > 0.5
+      = 0 otherwise
+
+Another challenge is to estimate w0 ... w6 that are not too specific to the historical data. Since the whole point is to find a formula whose accuracy can be measured on known claim outcomes but that can also predict well in the future. That is we do not want to overfit to known data and then generalize poorly to unseen data.
+:::
+
+## The Hard Way: Challenges
+
+- Choosing the right formula (health vs. \(health^2\))
+- Thousands of \(claim\_likely_i\) equations to solve
+- Easy to overfit historic claims, weak on future trips
+
+::: notes
+Use claim_likely_1 and claim_likely_2 as concrete examples. Reinforce that feature tinkering and overfitting are the two big pain points.
+:::
+
+## Ensembles
+
+- Build many weak learners: score_age, score_sex, score_destination
+- Combine them: simple rules + aggregation beat brittle formulas
+- Treat as intuitive alternatives to hand-tuned \(claim\_likely\)
+
+::: notes
+We're not gonna go into details of this since our focus is an alternative method for estimating w0 through w6. It's more intuitive. It's almost what you might do if you knew nothing about statistics and machine learning.
+
+Each rule by itself is a simple and likely to have poor accuracy on unseen data. Surprisingly though, by combining the rules, can yield very accurate and generalizable classification. The simple rules are called weak learners and the combination is an ensemble.
 :::
 
 ## Bagging Intuition
@@ -66,7 +181,7 @@ Explain: sample with replacement, fit many weak trees, average their votes. Redu
 - Weighted sum of learners gives the score
 
 ::: notes
-Emphasize the focus-shifting nature of boosting and why it can capture subtle patterns like rare claim behaviors.
+Weak learners are learned for each column: L_age, L_sex... We compare them and pick the best separation. Rows correctly classified are given lower weight; misclassified rows higher weight. Repeat for many iterations; weight each learner by performance. This focus-shifting is why boosting can capture subtle claim patterns.
 :::
 
 ## Dataset Snapshot
@@ -77,6 +192,16 @@ Emphasize the focus-shifting nature of boosting and why it can capture subtle pa
 
 ::: notes
 Point out the engineered columns: destination as integer, length from spend, health from BMI/smoker/children. Keeps the demo simple.
+:::
+
+## Getting Your Hands Dirty
+
+- Train/test split, then fit Bagging and Boosting
+- Use `scripts/ensemble_demo.py` for quick runs
+- Report accuracy and ROC AUC for sanity checks
+
+::: notes
+Segue into live code. Mention you can `uv run python scripts/ensemble_demo.py` to reproduce the numbers shown next.
 :::
 
 ## Bagging Code
@@ -103,7 +228,7 @@ bagging.fit(X_train, y_train)
 ```
 
 ::: notes
-Mention bootstrap sampling and why we cap leaf size to keep trees weak/stable. Share observed accuracy/ROC quickly if time permits.
+Bootstrapping: large number of weak learners, each trained on a subset of rows to reduce overfitting. Aggregation: average their scores. We cap leaf size to keep trees weak/stable. Share observed accuracy/ROC quickly if time permits.
 :::
 
 ## Boosting Code

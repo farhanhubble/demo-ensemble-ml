@@ -199,15 +199,73 @@
 </div>
 
 </section>
-<section id="story-hook" class="slide level2">
-<h2>Story Hook</h2>
+<section id="the-story" class="slide level2">
+<h2>The Story</h2>
 <ul>
-<li>Travel insurer wants early claim risk signal</li>
-<li>You built a quick-and-clean ensemble demo</li>
-<li>5 minutes to convince the room</li>
+<li>Your company wants to predict if a consumer will claim insurance</li>
+<li>You have tens of thousands of rows of past claims data</li>
 </ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>age</th>
+<th>sex</th>
+<th>destination</th>
+<th>length</th>
+<th>air</th>
+<th>land</th>
+<th>sea</th>
+<th>health</th>
+<th>claim</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>32</td>
+<td>1</td>
+<td>174</td>
+<td>8</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0.62</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>67</td>
+<td>0</td>
+<td>289</td>
+<td>15</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0.31</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
 <aside class="notes">
-<p>Set the scene: fictitious travel insurer, we need a fast way to score claim likelihood. The goal is to show intuition, not exhaustively tune models.</p>
+<p>Suppose you are a smart data scientist working for a top insurance company.</p>
+<p>Now insurance companies make money by charging a premium to every user and delivering a payout to a small number of users that are affected by an event that they bought insurance.</p>
+<p>For example, a medical emergency in the case of medical insurance or a damage to property in case of housing insurance or a damage to the vehicle in case of automobile insurance.</p>
+<p>Let’s say or in your company offers travel insurance and they have to make payments for events like canceled flights, lost or broken baggage, emergency hospital visits and deaths due to accidents etc.</p>
+<p>From an insurance company’s perspective, not all users are made equal. Some users are more likely to end up with a claim than others.</p>
+<p>To hedge their profits, insurance companies assess the likelihood of each user being a claimant and charge a premium that increases with this likelihood.</p>
+<p>You are tasked with predicting if a user is likely to need hospital care claim during their travel. You have tons of historical data. Let’s assume you have the following columns:</p>
+<ul>
+<li>age: Age</li>
+<li>sex: Gender</li>
+<li>destination: Country of visit</li>
+<li>length: Duration of visit</li>
+<li>air: whether journey includes air-travel</li>
+<li>land: whether journey included train/car travel</li>
+<li>sea: weather ferry/ship rides will be undertaken</li>
+<li>health: A health score summarizing the overall health of the passenger</li>
+<li>claim: Whether a claim was made</li>
+</ul>
+<p>You may tens of thousands of such rows. All you need to do is to correctly predict the claim column based on values in the other columns.</p>
+<p>It’s fair to assume that the data is represented with numbers, so some of the binary columns, like sex, and travel modes are 0 or 1 and the other columns are real numbers except destination, which is an integer</p>
+<p>For a data scientist this is the quintessential case of classification.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -220,15 +278,89 @@
           display:block!important;
       }</style></aside>
 </section>
-<section id="problem-framing" class="slide level2">
-<h2>Problem Framing</h2>
-<p>[ = !(w_0 + w_1 age + w_2 sex + + w_7 health) ]</p>
+<section id="the-hard-way" class="slide level2">
+<h2>The Hard Way</h2>
 <ul>
-<li>Binary target: claim vs.&nbsp;no-claim</li>
-<li>Goal: generalize beyond history</li>
+<li>Come up with a formula or “model” to predict a claim score:</li>
+</ul>
+<p><span class="math display">\[
+\begin{align*}
+\text{claim_score} &amp;= \mathbf{w_0} * \text{age} + \mathbf{w_1} * \text{sex} + \mathbf{w_2} * \text{destination} \\
+&amp;+ \mathbf{w_3} * \text{air} + \ldots + \mathbf{w_6} * \text{health}
+\end{align*}
+\]</span></p>
+<ul>
+<li>Classify by thresholding above a cutoff:</li>
+</ul>
+<p><span class="math display">\[
+\text{claim} =
+\begin{aligned}[t]
+&amp; 1 &amp; \text{if } \sigma(\text{claim_score}) &gt; 0.5; \\
+&amp; 0 &amp; \text{otherwise}
+\end{aligned}
+\]</span></p>
+<ul>
+<li><p>Substitute values in the formula from each row, and get tens of thousands of equations</p></li>
+<li><p>Estimate values for <span class="math inline">\(w_0 \ldots w_6\)</span> that satisfy most of the equations</p></li>
 </ul>
 <aside class="notes">
-<p>Highlight the logistic baseline and the need to avoid overfitting. This motivates ensembles as a more robust alternative without hand-crafting features.</p>
+<p>Now there are tons of techniques to build a classification model of this sort.</p>
+<p>One of the common techniques that you might know about is classification via regression.</p>
+<p>You come up with a formula for the target column in terms of the predictors, something like this:</p>
+<p>claim_likely = w0 * age + w1 * sex + w2 * destination + w3 * air + w4 * land + w5 * sea + w6 * health</p>
+<p>claim = 1 if sigmoid(claim_likley) &gt; 0.5 = 0 otherwise</p>
+<p>You then substitute values from each row into the formula.</p>
+<p>You get tens of thousands of equations that look like this:</p>
+<p>claim_likely_1 = w0 * 35 + w1 * 1 + w2 * 166 + w3 * 1 + w4 * 0 + w5 * 0 + w6 * 0.8 claim_1 = sigmoid(claim_likley_1)</p>
+<p>claim_likely_2 = w0 * 28 + w1 * 0 + w2 * 137 + w3 * 1 + w4 * 0 + w5 * 0 + w6 * 0.9 claim_2 = sigmoid(claim_likely_2)</p>
+<p>You then estimate w0, w1, … w6 using some kind of optimization, typically a so called machine learning algorithm.</p>
+<p>One of the challenges with this approach is coming up with the right formula, for example squaring the health score might give better results:</p>
+<p>claim_likely = w0 * age + w1 * sex + w2 * destination + w3 * air + w4 * land + w5 * sea + w6 * health^2</p>
+<p>claim = 1 if sigmoid(claim_likley) &gt; 0.5 = 0 otherwise</p>
+<p>Another challenge is to estimate w0 … w6 that are not too specific to the historical data. Since the whole point is to find a formula whose accuracy can be measured on known claim outcomes but that can also predict well in the future. That is we do not want to overfit to known data and then generalize poorly to unseen data.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="the-hard-way-challenges" class="slide level2">
+<h2>The Hard Way: Challenges</h2>
+<ul>
+<li>Choosing the right formula (health vs.&nbsp;(health^2))</li>
+<li>Thousands of (claim_likely_i) equations to solve</li>
+<li>Easy to overfit historic claims, weak on future trips</li>
+</ul>
+<aside class="notes">
+<p>Use claim_likely_1 and claim_likely_2 as concrete examples. Reinforce that feature tinkering and overfitting are the two big pain points.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="ensembles" class="slide level2">
+<h2>Ensembles</h2>
+<ul>
+<li>Build many weak learners: score_age, score_sex, score_destination</li>
+<li>Combine them: simple rules + aggregation beat brittle formulas</li>
+<li>Treat as intuitive alternatives to hand-tuned (claim_likely)</li>
+</ul>
+<aside class="notes">
+<p>We’re not gonna go into details of this since our focus is an alternative method for estimating w0 through w6. It’s more intuitive. It’s almost what you might do if you knew nothing about statistics and machine learning.</p>
+<p>Each rule by itself is a simple and likely to have poor accuracy on unseen data. Surprisingly though, by combining the rules, can yield very accurate and generalizable classification. The simple rules are called weak learners and the combination is an ensemble.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -277,7 +409,7 @@
 <li>Weighted sum of learners gives the score</li>
 </ul>
 <aside class="notes">
-<p>Emphasize the focus-shifting nature of boosting and why it can capture subtle patterns like rare claim behaviors.</p>
+<p>Weak learners are learned for each column: L_age, L_sex… We compare them and pick the best separation. Rows correctly classified are given lower weight; misclassified rows higher weight. Repeat for many iterations; weight each learner by performance. This focus-shifting is why boosting can capture subtle claim patterns.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -311,6 +443,27 @@
           display:block!important;
       }</style></aside>
 </section>
+<section id="getting-your-hands-dirty" class="slide level2">
+<h2>Getting Your Hands Dirty</h2>
+<ul>
+<li>Train/test split, then fit Bagging and Boosting</li>
+<li>Use <code>scripts/ensemble_demo.py</code> for quick runs</li>
+<li>Report accuracy and ROC AUC for sanity checks</li>
+</ul>
+<aside class="notes">
+<p>Segue into live code. Mention you can <code>uv run python scripts/ensemble_demo.py</code> to reproduce the numbers shown next.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
 <section id="bagging-code" class="slide level2">
 <h2>Bagging Code</h2>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href=""></a><span class="im">from</span> sklearn.ensemble <span class="im">import</span> BaggingClassifier</span>
@@ -332,7 +485,7 @@
 <span id="cb2-17"><a href=""></a>)</span>
 <span id="cb2-18"><a href=""></a>bagging.fit(X_train, y_train)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <aside class="notes">
-<p>Mention bootstrap sampling and why we cap leaf size to keep trees weak/stable. Share observed accuracy/ROC quickly if time permits.</p>
+<p>Bootstrapping: large number of weak learners, each trained on a subset of rows to reduce overfitting. Aggregation: average their scores. We cap leaf size to keep trees weak/stable. Share observed accuracy/ROC quickly if time permits.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
