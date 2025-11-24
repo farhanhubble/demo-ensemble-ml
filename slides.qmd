@@ -1,0 +1,139 @@
+---
+title: "Predicting Travel Insurance Claims with Ensembles"
+format:
+  revealjs:
+    slide-number: true
+    transition: fade
+    smaller: true
+    highlight-style: dracula
+    css: res/title-slide.css
+title-slide-attributes:
+  class: title-split
+  data-background-image: res/ensemble.png
+  data-background-size: contain
+  data-background-position: left center
+  data-background-repeat: no-repeat
+---
+
+## Story Hook
+
+- Travel insurer wants early claim risk signal
+- You built a quick-and-clean ensemble demo
+- 5 minutes to convince the room
+
+::: notes
+Set the scene: fictitious travel insurer, we need a fast way to score claim likelihood. The goal is to show intuition, not exhaustively tune models.
+:::
+
+## Problem Framing
+
+\[
+\hat{y} = \sigma\!\left(w_0 + w_1 age + w_2 sex + \dots + w_7 health\right)
+\]
+
+- Binary target: claim vs. no-claim
+- Goal: generalize beyond history
+
+::: notes
+Highlight the logistic baseline and the need to avoid overfitting. This motivates ensembles as a more robust alternative without hand-crafting features.
+:::
+
+## Bagging Intuition
+
+```mermaid
+flowchart LR
+    A[Dataset] --> B1[Bootstrap 1]
+    A --> B2[Bootstrap 2]
+    A --> B3[Bootstrap N]
+    B1 --> C1[Weak Tree 1]
+    B2 --> C2[Weak Tree 2]
+    B3 --> Cn[Weak Tree N]
+    C1 --> D[Average Votes]
+    C2 --> D
+    Cn --> D
+    D --> E[Final Prediction]
+```
+
+::: notes
+Explain: sample with replacement, fit many weak trees, average their votes. Reduces variance and handles noisy signals in travel data.
+:::
+
+## Boosting Intuition
+
+- Train weak learner on full data
+- Up-weight mistakes, down-weight correct rows
+- Iterate: new learner focuses on hard cases
+- Weighted sum of learners gives the score
+
+::: notes
+Emphasize the focus-shifting nature of boosting and why it can capture subtle patterns like rare claim behaviors.
+:::
+
+## Dataset Snapshot
+
+- Columns: age, sex, destination, length, air, land, sea, health → claim
+- Numeric-friendly (no extra encoding step)
+- Stratified train/test split for fair eval
+
+::: notes
+Point out the engineered columns: destination as integer, length from spend, health from BMI/smoker/children. Keeps the demo simple.
+:::
+
+## Bagging Code
+
+```python
+from sklearn.ensemble import BaggingClassifier
+from sklearn.tree import DecisionTreeClassifier
+
+base_tree = DecisionTreeClassifier(
+    max_depth=None,
+    min_samples_leaf=5,
+    random_state=42,
+)
+
+bagging = BaggingClassifier(
+    estimator=base_tree,
+    n_estimators=50,
+    max_samples=0.8,
+    bootstrap=True,
+    n_jobs=-1,
+    random_state=42,
+)
+bagging.fit(X_train, y_train)
+```
+
+::: notes
+Mention bootstrap sampling and why we cap leaf size to keep trees weak/stable. Share observed accuracy/ROC quickly if time permits.
+:::
+
+## Boosting Code
+
+```python
+from sklearn.ensemble import AdaBoostClassifier
+from sklearn.tree import DecisionTreeClassifier
+
+boosting = AdaBoostClassifier(
+    estimator=DecisionTreeClassifier(
+        max_depth=1,  # stump
+        random_state=42,
+    ),
+    n_estimators=150,
+    learning_rate=0.1,
+    random_state=42,
+)
+boosting.fit(X_train, y_train)
+```
+
+::: notes
+Explain stumps as weak learners; learning_rate trades speed for stability. Compare ROC/accuracy vs. bagging.
+:::
+
+## Wrap-Up
+
+- Ensembles tame noise and overfitting
+- Bagging = variance reducer; Boosting = bias reducer
+- Next: feature importances and calibration
+
+::: notes
+Invite questions. Suggest next steps like calibration or feature importance plots tailored to insurer stakeholders.
+:::

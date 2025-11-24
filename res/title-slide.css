@@ -1,0 +1,13 @@
+.reveal .title-slide.title-split {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  text-align: right;
+  padding: 3rem 8% 3rem 55%;
+  box-sizing: border-box;
+}
+
+.reveal .title-slide.title-split .quarto-title-block {
+  max-width: 40%;
+  margin: 0;
+}
