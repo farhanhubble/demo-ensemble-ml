@@ -1,0 +1,7 @@
+[project]
+name = "demo-mygr8learning"
+version = "0.1.0"
+description = "Demo teaching session for mentorship role with MyGreatLearning"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
