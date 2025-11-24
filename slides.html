@@ -417,62 +417,38 @@ claim\_likley^{(2)} &amp;= \mathbf{w_0} * 67 + \mathbf{w_1} * 0 + \mathbf{w_2} *
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<aside class="notes">
-<p>Explain: sample with replacement, fit many weak trees, average their votes. Reduces variance and handles noisy signals in travel data.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
-<section id="boosting-intuition" class="slide level2">
-<h2>Boosting Intuition</h2>
+<section id="building-weak-learners-for-binary-predictors" class="slide level2">
+<h2>Building Weak Learners for Binary Predictors</h2>
 <ul>
-<li>Train weak learner on full data</li>
-<li>Up-weight mistakes, down-weight correct rows</li>
-<li>Iterate: new learner focuses on hard cases</li>
-<li>Weighted sum of learners gives the score</li>
+<li><p>Simply calculate the corresponding probabilities. For example, for the gender column</p>
+<p><span class="math display">\[\text{score_sex} =
+  \begin{cases}
+  \frac{\text{# claims for males}}{\text{# males in dataset}} &amp; \text{if male} \\
+  \frac{\text{# claims for females}}{\text{# females in dataset}} &amp; \text{if female}
+  \end{cases}\]</span></p></li>
 </ul>
-<aside class="notes">
-<p>Weak learners are learned for each column: L_age, L_sex… We compare them and pick the best separation. Rows correctly classified are given lower weight; misclassified rows higher weight. Repeat for many iterations; weight each learner by performance. This focus-shifting is why boosting can capture subtle claim patterns.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
-<section id="dataset-snapshot" class="slide level2">
-<h2>Dataset Snapshot</h2>
+<section id="building-weak-learners-for-real-valued-predictors" class="slide level2">
+<h2>Building Weak Learners for Real-valued Predictors</h2>
 <ul>
-<li>Columns: age, sex, destination, length, air, land, sea, health → claim</li>
-<li>Numeric-friendly (no extra encoding step)</li>
-<li>Stratified train/test split for fair eval</li>
+<li><p>Build multiple predictors at different thresholds and keep the best one.</p>
+<p><span class="math display">\[\text{score_age_threshold_10} =
+  \begin{cases}
+  \frac{\text{# claimant with age} &gt; 10}{\text{# of dataset rows with age} &gt; 10} &amp; \text{if age} &gt; 10 \\
+  \frac{\text{# claimant with age} \le 10}{\text{# of dataset rows with age} \le 10} &amp; \text{if age} \le 10
+  \end{cases}\]</span></p>
+<p><span class="math display">\[\text{score_age_threshold_35} =
+  \begin{cases}
+  \frac{\text{# claimant with age} &gt; 35}{\text{# of dataset rows with age} &gt; 35} &amp; \text{if age} &gt; 35 \\
+  \frac{\text{# claimant with age} \le 35}{\text{# of dataset rows with age} \le 35} &amp; \text{if age} \le 35
+  \end{cases}\]</span></p>
+<p><span class="math display">\[\text{score_age_threshold_70} =
+  \begin{cases}
+  \frac{\text{# claimant with age} &gt; 70}{\text{# of dataset rows with age} &gt; 70} &amp; \text{if age} &gt; 70 \\
+  \frac{\text{# claimant with age} \le 70}{\text{# of dataset rows with age} \le 70} &amp; \text{if age} \le 70
+  \end{cases}\]</span></p></li>
 </ul>
-<aside class="notes">
-<p>Point out the engineered columns: destination as integer, length from spend, health from BMI/smoker/children. Keeps the demo simple.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
 <section id="getting-your-hands-dirty" class="slide level2">
 <h2>Getting Your Hands Dirty</h2>

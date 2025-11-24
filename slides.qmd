@@ -221,31 +221,37 @@ hat and shoes that make up a well-coordinated attire.
 :::
 
 
+## Building Weak Learners for Binary Predictors
+- Simply calculate the corresponding probabilities. For example, for the gender column
 
-::: notes
-Explain: sample with replacement, fit many weak trees, average their votes. Reduces variance and handles noisy signals in travel data.
-:::
+    $$\text{score_sex} = 
+    \begin{cases}
+    \frac{\text{# claims for males}}{\text{# males in dataset}} & \text{if male} \\
+    \frac{\text{# claims for females}}{\text{# females in dataset}} & \text{if female}
+    \end{cases}$$
 
-## Boosting Intuition
 
-- Train weak learner on full data
-- Up-weight mistakes, down-weight correct rows
-- Iterate: new learner focuses on hard cases
-- Weighted sum of learners gives the score
+## Building Weak Learners for Real-valued Predictors
+- Build multiple predictors at different thresholds and keep the best one.
 
-::: notes
-Weak learners are learned for each column: L_age, L_sex... We compare them and pick the best separation. Rows correctly classified are given lower weight; misclassified rows higher weight. Repeat for many iterations; weight each learner by performance. This focus-shifting is why boosting can capture subtle claim patterns.
-:::
+    $$\text{score_age_threshold_10} = 
+    \begin{cases}
+    \frac{\text{# claimant with age} > 10}{\text{# of dataset rows with age} > 10} & \text{if age} > 10 \\
+    \frac{\text{# claimant with age} \le 10}{\text{# of dataset rows with age} \le 10} & \text{if age} \le 10
+    \end{cases}$$
 
-## Dataset Snapshot
+    $$\text{score_age_threshold_35} = 
+    \begin{cases}
+    \frac{\text{# claimant with age} > 35}{\text{# of dataset rows with age} > 35} & \text{if age} > 35 \\
+    \frac{\text{# claimant with age} \le 35}{\text{# of dataset rows with age} \le 35} & \text{if age} \le 35
+    \end{cases}$$
 
-- Columns: age, sex, destination, length, air, land, sea, health → claim
-- Numeric-friendly (no extra encoding step)
-- Stratified train/test split for fair eval
+    $$\text{score_age_threshold_70} = 
+    \begin{cases}
+    \frac{\text{# claimant with age} > 70}{\text{# of dataset rows with age} > 70} & \text{if age} > 70 \\
+    \frac{\text{# claimant with age} \le 70}{\text{# of dataset rows with age} \le 70} & \text{if age} \le 70
+    \end{cases}$$
 
-::: notes
-Point out the engineered columns: destination as integer, length from spend, health from BMI/smoker/children. Keeps the demo simple.
-:::
 
 ## Getting Your Hands Dirty
 
