@@ -3,7 +3,6 @@ title: "Predicting Travel Insurance Claims with Ensembles"
 format:
   revealjs:
     slide-number: true
-    transition: fade
     smaller: true
     highlight-style: dracula
     css: 
